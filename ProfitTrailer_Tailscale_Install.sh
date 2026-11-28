@@ -81,15 +81,11 @@ sed -i 's/"exec_mode": "fork",/"exec_mode": "fork"/' /var/opt/pt/pm2-ProfitTrail
 # Start bot
 pm2 start pm2-ProfitTrailer.json
 
-# Configure auto-start — run the sudo command printed by PM2
-pm2 startup
+# Create and enable PM2 systemd startup service — automatically starts the bot after VPS reboot
+sudo env PATH="$PATH:/usr/bin" "$(command -v pm2)" startup systemd -u "$USER" --hp "$HOME"
 
-# Save process list
+# Save process list for automatic startup
 pm2 save
-
-
-# Check whether ProfitTrailer GUI port 8081 is listening
-sudo ss -lntp | grep ':8081'
 
 
 # 2.7 Tailscale
@@ -97,7 +93,8 @@ sudo ss -lntp | grep ':8081'
 # Install Tailscale — private VPN; GUI never goes public
 curl -fsSL https://tailscale.com/install.sh | sh
 
-# Connect — open the printed login URL and sign in
+# Connect Tailscale — copy the login URL into a browser, sign in with your email, and follow the prompts.
+# For mobile access, install Tailscale on your phone and sign in with the same email.
 sudo tailscale up
 
 # Get Tailscale IP — used in the GUI URL
